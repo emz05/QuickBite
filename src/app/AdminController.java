@@ -1,31 +1,16 @@
 package app;
 
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.chart.PieChart;
-import javafx.stage.Stage;
-import javafx.scene.Node;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
-import java.io.IOException;
-import java.text.DecimalFormat;
-
-import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.collections.*;
 import javafx.scene.chart.*;
-import java.util.stream.Collectors;
 import java.util.Map;
 
 
 public class AdminController {
-    // set monetary format
-    private final DecimalFormat df = new DecimalFormat("0.00");
 
     @FXML private TableView<InventorySlot> slotTable;
     @FXML private TableColumn<InventorySlot, String> itemNameColumn;
@@ -77,7 +62,7 @@ public class AdminController {
     private void updateDisplay() {
         updateSalesData();
         updateSalesChart();
-        totalRevenueLabel.setText("Total Revenue: $" + df.format(model.getTotalRevenue()));
+        totalRevenueLabel.setText("Total Revenue: $" + model.monetaryFormat(model.getTotalRevenue()));
     }
 
     private void updateSalesData() {
@@ -97,11 +82,15 @@ public class AdminController {
 
     private void updateSalesChart() {
         ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList();
-        model.getSalesData().forEach((item, quantity) -> {
-            if (!item.equals("Grilled Cheese")) { // Exclude grilled cheese from drink chart
-                pieData.add(new PieChart.Data(item, quantity));
+        Map<String, Integer> salesData = model.getSalesData();
+
+        for(Map.Entry<String, Integer> pair : salesData.entrySet()){
+            String item = pair.getKey();
+            Integer quantitySold = pair.getValue();
+            if(!item.equals("Grilled Cheese")){
+                pieData.add(new PieChart.Data(item, quantitySold));
             }
-        });
+        }
         salesChart.setData(pieData);
     }
 
@@ -121,18 +110,18 @@ public class AdminController {
                 if (amount > 0) {
                     selectedSlot.restock(amount);
                     slotTable.refresh();
-                    showAlert("Success", "Restocked " + amount + " item(s) to " + selectedSlot.getItemName());
+                    showAlert(Alert.AlertType.INFORMATION,"Success", "Restocked " + amount + " item(s) to " + selectedSlot.getItemName());
                 }
                 else {
-                    showAlert("Error", "Slot is already full or invalid amount");
+                    showAlert(Alert.AlertType.ERROR, "Error", "Slot is already full or invalid amount");
                 }
             } 
             catch (NumberFormatException e) {
-                showAlert("Error", "Please enter a valid number");
+                showAlert(Alert.AlertType.ERROR, "Error", "Please enter a valid number");
             }
         } 
         else {
-            showAlert("Error", "Please select a slot to restock");
+            showAlert(Alert.AlertType.ERROR, "Error", "Please select a slot to restock");
         }
     }
 
@@ -140,7 +129,7 @@ public class AdminController {
     private void handleRestockAll() {
         model.restockAll();
         slotTable.refresh();
-        showAlert("Success", "All slots restocked to item's capacity");
+        showAlert(Alert.AlertType.INFORMATION, "Success", "All slots restocked to item's capacity");
     }
 
     @FXML
@@ -148,23 +137,14 @@ public class AdminController {
         model.reassignDrinkSlots();
         slotTable.setItems(FXCollections.observableArrayList(model.getAllSlots()));
         updateSalesChart();
-        showAlert("Success", "Drink slots have been reassigned based on popularity");
+        showAlert(Alert.AlertType.INFORMATION, "Success", "Drink slots have been reassigned based on popularity");
     }
 
-    private void showAlert(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
     }
-    // return to main page
-    /*@FXML
-    private void backToMain(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("MainView.fxml"));
-        Stage stage = (Stage)((Node)event.getSource()).getScene().getWindow();
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
-    }*/
 }

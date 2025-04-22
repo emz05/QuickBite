@@ -2,6 +2,8 @@ package app;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableMap;
+
+import java.text.DecimalFormat;
 import java.util.*;
 
 public class FoodTruckModel {
@@ -11,6 +13,7 @@ public class FoodTruckModel {
     private final ObservableMap<String, Integer> salesData;
     // store num of slots for each drink
     private final Map<String, Integer> slotAssignments;
+    
     
     public FoodTruckModel() {
         grilledCheeseSlots = new ArrayList<>();
@@ -23,7 +26,12 @@ public class FoodTruckModel {
         initializeSlots();
         initializeSalesData();
     }
-    
+
+    public String monetaryFormat(double amount) {
+        DecimalFormat formatVal = new DecimalFormat("0.00");
+        return formatVal.format(amount);
+    }
+
     private void initializePrices() {
         prices.put("Grilled Cheese", 5.99);
         prices.put("Coke", 1.99);

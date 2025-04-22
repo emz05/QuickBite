@@ -12,17 +12,14 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.collections.*;
 import java.util.List;
-import java.text.DecimalFormat;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import java.util.Map;
 import java.util.HashMap;
 
 
-
 public class CustomerController {
-    private final DecimalFormat df = new DecimalFormat("0.00");
-    
+
     // Select Item Buttons
     @FXML private Button grilledCheeseButton;
     @FXML private Button cokeButton;
@@ -73,9 +70,8 @@ public class CustomerController {
     @FXML private ImageView drinkSlot6;
     
     private ObservableList<CartItem> cartItems = FXCollections.observableArrayList();
-    private FoodTruckModel model = new FoodTruckModel();
-
     private final Map<Integer, SlotClass> slotMap = new HashMap<>();
+    private FoodTruckModel model = new FoodTruckModel();
 
     private class SlotClass{
         ImageView imageView;
@@ -87,8 +83,24 @@ public class CustomerController {
             this.quantityLabel = quantityLabel;
         }
     }
-    
 
+    private static class CartItem {
+        private final String name;
+        private final double price;
+        
+        public CartItem(String name, double price) {
+            this.name = name;
+            this.price = price;
+        }
+        
+        public String getName() {
+            return name; 
+        }
+        public double getPrice() {
+            return price; 
+        }
+    }
+    
     public void setModel(FoodTruckModel model) {
         this.model = model;
         initialize();
@@ -97,11 +109,11 @@ public class CustomerController {
     @FXML
     public void initialize() {
         // set prices
-        grilledCheesePrice.setText(df.format(model.getGrilledCheesePrice()));
-        cokePrice.setText(df.format(model.getDrinkPrice("Coke")));
-        waterPrice.setText(df.format(model.getDrinkPrice("Water")));
-        rootBeerPrice.setText(df.format(model.getDrinkPrice("Root Beer")));
-        spritePrice.setText(df.format(model.getDrinkPrice("Sprite")));
+        grilledCheesePrice.setText("$" + model.monetaryFormat(model.getGrilledCheesePrice()));
+        cokePrice.setText("$" + model.monetaryFormat(model.getDrinkPrice("Coke")));
+        waterPrice.setText("$" + model.monetaryFormat(model.getDrinkPrice("Water")));
+        rootBeerPrice.setText("$" + model.monetaryFormat(model.getDrinkPrice("Root Beer")));
+        spritePrice.setText("$" + model.monetaryFormat(model.getDrinkPrice("Sprite")));
         
         slotMap.put(1, new SlotClass(drinkSlot1, label1Qty));
         slotMap.put(2, new SlotClass(drinkSlot2, label2Qty));
@@ -115,8 +127,7 @@ public class CustomerController {
         setupCartView();
     }
 
-    
-    // reset to beginning
+    // reset all user interactions
     @FXML
     private void backToMain(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("MainView.fxml"));
@@ -124,6 +135,59 @@ public class CustomerController {
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void updateInventoryDisplay() {
+        // get all slots asscociated with grilled cheese
+        List<InventorySlot> grilledCheeseSlots = model.getSlotsForItem("Grilled Cheese");
+        // get quantity of first slot in grilledCheeseSlots 
+        grilledCheeseS.setText("Qty: " + grilledCheeseSlots.get(0).getCurrentQuantity());
+        grilledCheeseS2.setText("Qty: " + grilledCheeseSlots.get(1).getCurrentQuantity());
+
+        Map<String, Integer> slotCounters = new HashMap<>();
+        slotCounters.put("Coke", 0);
+        slotCounters.put("Sprite", 0);
+        slotCounters.put("Water", 0);
+        slotCounters.put("Root Beer", 0);
+
+        // set quantity and image for each drink slot
+        List<InventorySlot> drinkSlots = model.getAllDrinkSlots();
+        for(int i =0; i < drinkSlots.size(); ++i){
+            InventorySlot slot = drinkSlots.get(i);
+            SlotClass ui = slotMap.get(i+1);
+            ui.currentItem = slot.getItemName();
+            ui.quantityLabel.setText("Qty: " + slot.getCurrentQuantity());
+
+            Image image = null;
+            try{
+                switch(slot.getItemName()){
+                    case "Coke": 
+                        image = new Image(getClass().getResourceAsStream("coke.png"));
+                        break;
+                    case "Sprite":
+                        image = new Image(getClass().getResourceAsStream("sprite.png"));
+                        break;
+                    case "Water":
+                        image = new Image(getClass().getResourceAsStream("water.png"));
+                        break;
+                    case "Root Beer":
+                        image = new Image(getClass().getResourceAsStream("rootbeer.png"));
+                        break;
+                }
+            }
+            catch(Exception e){
+                System.out.println("");
+            }
+            if(image != null){
+                ui.imageView.setImage(image);
+            }
+        }
+        // total quantity of each drink
+        grilledCheeseTot.setText(model.getGrilledCheeseStock() + "x");
+        cokeTot.setText(model.getDrinkStock("Coke") + "x");
+        waterTot.setText(model.getDrinkStock("Water") + "x");
+        rootBeerTot.setText(model.getDrinkStock("Root Beer") + "x");
+        spriteTot.setText(model.getDrinkStock("Sprite") + "x");
     }
     
     @FXML
@@ -177,8 +241,7 @@ public class CustomerController {
 
                 
                 Label nameLabel = new Label(item.getName());
-                //Label priceLabel = new Label("$" + df.format(item.getPrice()));
-                Label priceLabel = new Label("$" + item.getPrice());
+                Label priceLabel = new Label("$" + model.monetaryFormat(item.getPrice()));
 
                 Button removeButton = new Button("x");
 
@@ -211,7 +274,7 @@ public class CustomerController {
     
     private void updateCartTotal(){
         double total = calculateCartTotal();
-        cartTotalLabel.setText("Total: " + df.format(total));
+        cartTotalLabel.setText("Total: " + model.monetaryFormat(total));
         // disable buttons when cart is empty
         checkoutButton.setDisable(cartItems.isEmpty());
         printReceiptButton.setDisable(cartItems.isEmpty());
@@ -239,7 +302,7 @@ public class CustomerController {
         }
         double total = calculateCartTotal();
         
-        receipt.append("\nTotal: $").append(df.format(total));
+        receipt.append("\nTotal: $").append(model.monetaryFormat(total));
         
         TextArea receiptArea = new TextArea(receipt.toString());
         // user cannot edit receipt
@@ -252,84 +315,11 @@ public class CustomerController {
         cartItems.clear();
     }
     
-    private void updateInventoryDisplay() {
-        // get all slots asscociated with grilled cheese
-        List<InventorySlot> grilledCheeseSlots = model.getSlotsForItem("Grilled Cheese");
-        // get quantity of first slot in grilledCheeseSlots 
-        grilledCheeseS.setText("Qty: " + grilledCheeseSlots.get(0).getCurrentQuantity());
-        grilledCheeseS2.setText("Qty: " + grilledCheeseSlots.get(1).getCurrentQuantity());
-
-        Map<String, Integer> slotCounters = new HashMap<>();
-        slotCounters.put("Coke", 0);
-        slotCounters.put("Sprite", 0);
-        slotCounters.put("Water", 0);
-        slotCounters.put("Root Beer", 0);
-
-
-        List<InventorySlot> drinkSlots = model.getAllDrinkSlots();
-        for(int i =0; i < drinkSlots.size(); ++i){
-            InventorySlot slot = drinkSlots.get(i);
-            SlotClass ui = slotMap.get(i+1);
-            ui.currentItem = slot.getItemName();
-            ui.quantityLabel.setText("Qty: " + slot.getCurrentQuantity());
-
-            Image image = null;
-            try{
-                switch(slot.getItemName()){
-                    case "Coke": 
-                        image = new Image(getClass().getResourceAsStream("coke.png"));
-                        break;
-                    case "Sprite":
-                        image = new Image(getClass().getResourceAsStream("sprite.png"));
-                        break;
-                    case "Water":
-                        image = new Image(getClass().getResourceAsStream("water.png"));
-                        break;
-                    case "Root Beer":
-                        image = new Image(getClass().getResourceAsStream("rootbeer.png"));
-                        break;
-                }
-            }
-            catch(Exception e){
-                System.out.println("");
-            }
-            if(image != null){
-                ui.imageView.setImage(image);
-            }
-        }
-    
-        grilledCheeseTot.setText(model.getGrilledCheeseStock() + "x");
-        cokeTot.setText(model.getDrinkStock("Coke") + "x");
-        waterTot.setText(model.getDrinkStock("Water") + "x");
-        rootBeerTot.setText(model.getDrinkStock("Root Beer") + "x");
-        spriteTot.setText(model.getDrinkStock("Sprite") + "x");
-    }
-    
-
-    
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
-    }
-    
-    
-    private static class CartItem {
-        private final String name;
-        private final double price;
-        
-        public CartItem(String name, double price) {
-            this.name = name;
-            this.price = price;
-        }
-        
-        public String getName() {
-            return name; 
-        }
-        public double getPrice() {
-            return price; 
-        }
     }
 }
