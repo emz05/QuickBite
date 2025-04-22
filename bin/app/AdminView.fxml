@@ -19,7 +19,7 @@
         <!-- Inventory Management Tab -->
         <Tab text="Inventory">
             <VBox spacing="10" style="-fx-padding: 10;">
-                <Label style="-fx-font-size: 16; -fx-font-weight: bold;" text="Slot Management" />
+                <Label text="Slot Management" />
                 
                 <TableView fx:id="slotTable">
                     <columns>
@@ -41,7 +41,7 @@
         <!-- Sales Data Tab -->
         <Tab text="Sales Data">
             <VBox spacing="10" style="-fx-padding: 10;">
-                <Label style="-fx-font-size: 16; -fx-font-weight: bold;" text="Sales Statistics" />
+                <Label text="Sales Statistics" />
                 
                 <TableView fx:id="salesTable">
                     <columns>
@@ -58,7 +58,7 @@
         <!-- Visualization Tab -->
         <Tab text="Visualization">
             <VBox spacing="10" style="-fx-padding: 10;">
-                <Label style="-fx-font-size: 16; -fx-font-weight: bold;" text="Drink Sales Distribution" />
+                <Label text="Drink Sales Distribution" />
                 <PieChart fx:id="salesChart" />
                 <HBox alignment="CENTER" spacing="10">
                     <Button onAction="#handleReassignSlots" text="Reassign Drink Slots" />

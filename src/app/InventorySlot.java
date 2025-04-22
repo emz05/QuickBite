@@ -10,6 +10,22 @@ public class InventorySlot {
         this.maxCapacity = maxCapacity;
         this.currentQuantity = maxCapacity;
     }
+
+    public void setItemName(String itemName){
+        this.itemName = itemName;
+    }
+    /*public void setCurrentQuantity(int quantity) {
+        this.currentQuantity = quantity;
+    }*/
+    public String getItemName(){
+        return itemName;
+    }
+    public int getCurrentQuantity(){
+        return currentQuantity;
+    }
+    public int getMaxCapacity(){
+        return maxCapacity;
+    }
     
     public boolean dispense() {
         if (currentQuantity > 0) {
@@ -18,11 +34,6 @@ public class InventorySlot {
         }
         return false;
     }
-    /*public void setCurrentQuantity(int quantity) {
-        this.currentQuantity = quantity;
-    }*/
-    
-        
     
     public void restock(int amount) {
         currentQuantity = Math.min(currentQuantity + amount, maxCapacity);
@@ -31,10 +42,4 @@ public class InventorySlot {
     public void restockToMax() {
         currentQuantity = maxCapacity;
     }
-    
-    // Getters and setters
-    public String getItemName() { return itemName; }
-    public void setItemName(String itemName) { this.itemName = itemName; }
-    public int getCurrentQuantity() { return currentQuantity; }
-    public int getMaxCapacity() { return maxCapacity; }
 }

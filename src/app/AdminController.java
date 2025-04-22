@@ -20,9 +20,11 @@ import javafx.scene.control.*;
 import javafx.collections.*;
 import javafx.scene.chart.*;
 import java.util.stream.Collectors;
+import java.util.Map;
 
 
 public class AdminController {
+    // set monetary format
     private final DecimalFormat df = new DecimalFormat("0.00");
 
     @FXML private TableView<InventorySlot> slotTable;
@@ -54,6 +56,7 @@ public class AdminController {
         // insert data that updates
 
         // slot table columns (item, curr quantity, capacity)
+        // populate each row with data from Inventory slot obj, set fx id for each column
         itemNameColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getItemName()));
         quantityColumn.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getCurrentQuantity()));
         capacityColumn.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getMaxCapacity()));
@@ -66,6 +69,7 @@ public class AdminController {
 
     private void initializeTables() {
         // give tableview list of InventorySlot obj to display/use
+        // observable list allows changes to be automatically reflected in UI
         slotTable.setItems(FXCollections.observableArrayList(model.getAllSlots()));
         updateSalesData();
     }
@@ -73,16 +77,21 @@ public class AdminController {
     private void updateDisplay() {
         updateSalesData();
         updateSalesChart();
-        //totalRevenueLabel.setText(String.format("Total Revenue: $%.2f", model.getTotalRevenue()));
         totalRevenueLabel.setText("Total Revenue: $" + df.format(model.getTotalRevenue()));
     }
 
     private void updateSalesData() {
         ObservableList<SalesData> salesList = FXCollections.observableArrayList();
-        model.getSalesData().forEach((item, quantity) -> {
+
+        Map<String, Integer> salesData = model.getSalesData();
+
+        for(Map.Entry<String, Integer> pair: salesData.entrySet()){
+            String item = pair.getKey();
+            int quantity = pair.getValue();
             double revenue = quantity * model.getPrice(item);
             salesList.add(new SalesData(item, quantity, revenue));
-        });
+        }
+        // set observable list (salesdata obj) to sales table
         salesTable.setItems(salesList);
     }
 
@@ -98,25 +107,31 @@ public class AdminController {
 
     @FXML
     private void handleRestockSelected() {
+        // get InventorySlot obj(s) user selected in table
         InventorySlot selectedSlot = slotTable.getSelectionModel().getSelectedItem();
         if (selectedSlot != null) {
             try {
+                // convert str from text field into int
                 int amount = Integer.parseInt(restockAmountField.getText());
-                int maxToAdd = selectedSlot.getMaxCapacity() - selectedSlot.getCurrentQuantity();
-                amount = Math.min(amount, maxToAdd);
+                // cannot restock more than capacity of slot item 
+                int maxVal = selectedSlot.getMaxCapacity() - selectedSlot.getCurrentQuantity();
+                amount = Math.min(amount, maxVal);
                 
+                // when item is not full, amount to restock isn't greater than capacity
                 if (amount > 0) {
                     selectedSlot.restock(amount);
                     slotTable.refresh();
-                    showAlert("Success", String.format("Restocked %d items to %s", 
-                        amount, selectedSlot.getItemName()));
-                } else {
+                    showAlert("Success", "Restocked " + amount + " item(s) to " + selectedSlot.getItemName());
+                }
+                else {
                     showAlert("Error", "Slot is already full or invalid amount");
                 }
-            } catch (NumberFormatException e) {
+            } 
+            catch (NumberFormatException e) {
                 showAlert("Error", "Please enter a valid number");
             }
-        } else {
+        } 
+        else {
             showAlert("Error", "Please select a slot to restock");
         }
     }
@@ -152,5 +167,4 @@ public class AdminController {
         stage.setScene(scene);
         stage.show();
     }*/
-
 }
