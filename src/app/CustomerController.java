@@ -237,7 +237,7 @@ public class CustomerController {
 
             for (CartItem item : cartItems) {
                 // box to hold row
-                HBox itemRow = new HBox(10);
+                HBox itemRow = new HBox(50);
 
                 
                 Label nameLabel = new Label(item.getName());

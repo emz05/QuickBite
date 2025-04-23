@@ -1,0 +1,49 @@
+/* Root styles for consistent colors throughout the application */
+.root{
+    -fx-background-color : "FFFFFF";
+}
+
+#grilledCheeseButton, #cokeButton, #spriteButton, #waterButton, #rootBeerButton, #printReceiptButton, #checkoutButton {
+    -fx-background-color: #ffe9f3;
+    -fx-text-fill: #cab69e;
+    -fx-font-size: 20px;  
+    -fx-font-weight: bold; 
+    -fx-pref-width: 150px;
+    -fx-pref-height: 40px;
+}
+
+/* Button hover effect */
+.button:hover {
+    -fx-background-color: #d9dddb;  /* Darker blue on hover */
+    -fx-cursor: hand;  /* Hand cursor on hover */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 6, 0, 0, 2);  /* Enhanced shadow on hover */
+}
+
+/* Button pressed effect */
+.button:pressed {
+    -fx-background-color: #1f618d;  /* Even darker blue when pressed */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0, 0, 0);  /* Reduced shadow when pressed */
+}
+
+.label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #d9dddb
+}
+
+.menu{
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #d9dddb
+}
+
+.quantity{
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #cab69e;
+}
+
+
+
+
+

@@ -12,15 +12,11 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="10" style="-fx-padding: 20;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.AdminController">
-    
     <Label alignment="CENTER_RIGHT" contentDisplay="RIGHT" prefHeight="18.0" prefWidth="515.0" text="Admin Panel" textAlignment="RIGHT" />
-    
     <TabPane prefWidth="513.0">
-        <!-- Inventory Management Tab -->
         <Tab text="Inventory">
             <VBox spacing="10" style="-fx-padding: 10;">
                 <Label text="Slot Management" />
-                
                 <TableView fx:id="slotTable">
                     <columns>
                         <TableColumn fx:id="itemNameColumn" minWidth="100" text="Item" />
@@ -37,8 +33,6 @@
                 </HBox>
             </VBox>
         </Tab>
-        
-        <!-- Sales Data Tab -->
         <Tab text="Sales Data">
             <VBox spacing="10" style="-fx-padding: 10;">
                 <Label text="Sales Statistics" />
@@ -54,8 +48,6 @@
                 <Label fx:id="totalRevenueLabel" style="-fx-font-weight: bold; -fx-font-size: 14;" />
             </VBox>
         </Tab>
-        
-        <!-- Visualization Tab -->
         <Tab text="Visualization">
             <VBox spacing="10" style="-fx-padding: 10;">
                 <Label text="Drink Sales Distribution" />
