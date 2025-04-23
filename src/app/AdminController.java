@@ -27,6 +27,8 @@ public class AdminController {
     @FXML private Button reassignSlotsButton;
     @FXML private Button restockAllButton;
     @FXML private TextField restockAmountField;
+
+    private final Map<String, String> pieColors = Map.of("Water", "#fae2ee","Coke", "#deeef3", "Sprite", "#eae1f9","Root Beer", "#f9f8d1");
     
     private FoodTruckModel model;
 
@@ -36,9 +38,14 @@ public class AdminController {
         updateDisplay();
     }
 
+
     @FXML
     private void initialize() {
         // insert data that updates
+        // force columns to resize dynamically to fit table
+        slotTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        salesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
 
         // slot table columns (item, curr quantity, capacity)
         // populate each row with data from Inventory slot obj, set fx id for each column
@@ -46,6 +53,7 @@ public class AdminController {
         quantityColumn.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getCurrentQuantity()));
         capacityColumn.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getMaxCapacity()));
         
+
         // sales table columns (item, sold num, money made)
         salesItemColumn.setCellValueFactory(cellData -> cellData.getValue().itemNameProperty());
         salesQuantityColumn.setCellValueFactory(cellData -> cellData.getValue().quantitySoldProperty());
@@ -92,6 +100,14 @@ public class AdminController {
             }
         }
         salesChart.setData(pieData);
+        applyPieChartColors();
+    }
+
+    private void applyPieChartColors() {
+        for (PieChart.Data data : salesChart.getData()) {
+            String color = pieColors.getOrDefault(data.getName(), "white"); 
+            data.getNode().setStyle("-fx-pie-color: " + color + ";");
+        }
     }
 
     @FXML

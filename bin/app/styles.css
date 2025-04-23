@@ -12,17 +12,10 @@
     -fx-pref-height: 40px;
 }
 
-/* Button hover effect */
-.button:hover {
-    -fx-background-color: #d9dddb;  /* Darker blue on hover */
-    -fx-cursor: hand;  /* Hand cursor on hover */
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 6, 0, 0, 2);  /* Enhanced shadow on hover */
-}
 
-/* Button pressed effect */
-.button:pressed {
-    -fx-background-color: #1f618d;  /* Even darker blue when pressed */
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0, 0, 0);  /* Reduced shadow when pressed */
+#grilledCheeseButton:hover, #cokeButton:hover, #spriteButton:hover, #waterButton:hover, #rootBeerButton:hover, #printReceiptButton:hover, #checkoutButton:hover {
+    -fx-background-color: #fcd5e5;  
+    -fx-cursor: hand; 
 }
 
 .label {
@@ -60,13 +53,18 @@
 }
 
 .reset{
-    -fx-background-color: #cab69e;
-    -fx-text-fill: #ffe9f3;
-    -fx-font-size: 20px;  
-    -fx-font-weight: bold; 
-    -fx-pref-width: 70px;
-    -fx-pref-height: 40px;
+        -fx-background-color: #cab69e;
+        -fx-text-fill: #ffe9f3;
+        -fx-font-size: 14px;  
+        -fx-font-weight: bold; 
+        -fx-pref-width: 80px;
+        -fx-pref-height: 20px;
+        -fx-alignment: center;
+}
 
+.reset:hover{
+    -fx-background-color: #ab9a84;  
+    -fx-cursor: hand; 
 }
 
 .xButton{
@@ -93,7 +91,5 @@
 .images{
     -fx-fit-width: 85px;
     -fx-fit-height: 85px;
-    //-fx-preserve-ratio: true;
 }
-
 
