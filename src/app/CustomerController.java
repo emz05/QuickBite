@@ -9,6 +9,7 @@ import javafx.scene.Node;
 import javafx.event.ActionEvent;
 import java.io.IOException;
 import javafx.scene.control.*;
+import javafx.scene.effect.ColorAdjust;
 import javafx.scene.layout.*;
 import javafx.collections.*;
 import java.util.List;
@@ -168,6 +169,18 @@ public class CustomerController {
             if(image != null){
                 ui.imageView.setImage(image);
             }
+
+            ColorAdjust grayscale = new ColorAdjust();
+            grayscale.setSaturation(-1);
+
+            if (slot.getCurrentQuantity() == 0) {
+                ui.imageView.setEffect(grayscale);     
+                ui.imageView.setOpacity(0.4);          
+            }
+            else {
+                ui.imageView.setEffect(null);     
+                ui.imageView.setOpacity(1.0);
+            }
         }
         // total quantity of each drink
         grilledCheeseTot.setText(model.getGrilledCheeseStock() + "x");
@@ -255,7 +268,7 @@ public class CustomerController {
     
     private void updateCartTotal(){
         double total = calculateCartTotal();
-        cartTotalLabel.setText("Total: " + model.monetaryFormat(total));
+        cartTotalLabel.setText("Total: $" + model.monetaryFormat(total));
         // disable buttons when cart is empty
         checkoutButton.setDisable(cartItems.isEmpty());
         printReceiptButton.setDisable(cartItems.isEmpty());
@@ -280,7 +293,8 @@ public class CustomerController {
         receipt.append("---------------------------------\n");
         
         for (CartItem item : cartItems) {
-            receipt.append(item.getName() + "                      $" + item.getPrice() + "\n");
+            String formattedLine = String.format("%-24s %8s", item.getName(), "$" + model.monetaryFormat(item.getPrice()));
+            receipt.append(formattedLine).append("\n");
         }
         double total = calculateCartTotal();
         receipt.append("---------------------------------\n");

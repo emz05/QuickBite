@@ -91,8 +91,8 @@
 }
 
 .images{
-    -fx-fit-width: 100px;
-    -fx-fit-height: 100px;
+    -fx-fit-width: 85px;
+    -fx-fit-height: 85px;
     //-fx-preserve-ratio: true;
 }
 
