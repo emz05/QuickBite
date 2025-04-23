@@ -207,15 +207,6 @@ public class FoodTruckModel {
         return total;
     }
     
-    
-    public boolean isGrilledCheeseOutOfStock() {
-        return getGrilledCheeseStock() <= 0;
-    }
-    
-    public boolean isDrinkOutOfStock(String drinkName) {
-        return getDrinkStock(drinkName) <= 0;
-    }
-    
     public double getGrilledCheesePrice() {
         // prices <GC, $>
         return prices.get("Grilled Cheese");
@@ -239,11 +230,6 @@ public class FoodTruckModel {
             total += soldNum * price;              
         }
         return total;
-    }
-    
-    public Map<String, Integer> getSlotAssignments() {
-        // return copy of slot assignment so original is not modified
-        return Collections.unmodifiableMap(slotAssignments);
     }
     
     // get all slots for given item
