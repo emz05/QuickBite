@@ -68,6 +68,9 @@ public class CustomerController {
     @FXML private ImageView drinkSlot4;
     @FXML private ImageView drinkSlot5;
     @FXML private ImageView drinkSlot6;
+
+    //@FXML private VBox cartItemsContainer;
+    @FXML private ScrollPane cartScrollPane;
     
     private ObservableList<CartItem> cartItems = FXCollections.observableArrayList();
     private final Map<Integer, SlotClass> slotMap = new HashMap<>();
@@ -84,22 +87,6 @@ public class CustomerController {
         }
     }
 
-    private static class CartItem {
-        private final String name;
-        private final double price;
-        
-        public CartItem(String name, double price) {
-            this.name = name;
-            this.price = price;
-        }
-        
-        public String getName() {
-            return name; 
-        }
-        public double getPrice() {
-            return price; 
-        }
-    }
     
     public void setModel(FoodTruckModel model) {
         this.model = model;
@@ -234,36 +221,30 @@ public class CustomerController {
         // listener allows cart to be updated dynamically
         cartItems.addListener((ListChangeListener<CartItem>) change -> {
             cartItemsContainer.getChildren().clear();
-
+    
             for (CartItem item : cartItems) {
-                // box to hold row
-                HBox itemRow = new HBox(50);
-
-                
-                Label nameLabel = new Label(item.getName());
-                Label priceLabel = new Label("$" + model.monetaryFormat(item.getPrice()));
-
-                Button removeButton = new Button("x");
-
-                removeButton.setOnAction(e -> {
-                    cartItems.remove(item);
-                    // incr quantity 
-                    model.restockItem(item.getName(), 1);
-                    updateCartTotal();
-                    updateInventoryDisplay();
-                });
-
-                // create row (name, price, remove button)
-                itemRow.getChildren().addAll(nameLabel, priceLabel, removeButton);
-
-                // add row to cart
-                cartItemsContainer.getChildren().add(itemRow);
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("CartItemView.fxml"));
+                    Parent itemRow = loader.load();
+    
+                    CartItemController controller = loader.getController();
+                    controller.setData(item, model, () -> {
+                        cartItems.remove(item);
+                        // incr quantity 
+                        model.restockItem(item.getName(), 1);
+                        updateCartTotal();
+                        updateInventoryDisplay();
+                    });
+                    // add row to cart
+                    cartItemsContainer.getChildren().add(itemRow);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
             updateCartTotal();
         });
     }
-
-
+    
     private double calculateCartTotal() {
         double total = 0.0;
         for (CartItem item : cartItems) {
@@ -294,20 +275,22 @@ public class CustomerController {
     @FXML
     private void handlePrintReceipt(ActionEvent event) {
         StringBuilder receipt = new StringBuilder();
-        receipt.append("Grilled Cheese Food Truck\n\n\n");
-        receipt.append("Items:\n\n");
+        receipt.append(" ౨ৎ Grilled Cheese Food Truck ౨ৎ\n\n");
+        receipt.append("Items:\n");
+        receipt.append("---------------------------------\n");
         
         for (CartItem item : cartItems) {
-            receipt.append(item.getName() + "       $" + item.getPrice() + "\n");
+            receipt.append(item.getName() + "                      $" + item.getPrice() + "\n");
         }
         double total = calculateCartTotal();
-        
+        receipt.append("---------------------------------\n");
         receipt.append("\nTotal: $").append(model.monetaryFormat(total));
+        receipt.append("\n\nThank you for your purchase!\n");
         
         TextArea receiptArea = new TextArea(receipt.toString());
         // user cannot edit receipt
         receiptArea.setEditable(false);
-        
+        receiptArea.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 14px;");
         Stage receiptStage = new Stage();
         receiptStage.setScene(new Scene(new StackPane(receiptArea), 300, 400));
         receiptStage.setTitle("Your Receipt");

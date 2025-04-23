@@ -1,6 +1,6 @@
 /* Root styles for consistent colors throughout the application */
 .root{
-    -fx-background-color : "FFFFFF";
+    -fx-background-color : "white";
 }
 
 #grilledCheeseButton, #cokeButton, #spriteButton, #waterButton, #rootBeerButton, #printReceiptButton, #checkoutButton {
@@ -43,7 +43,57 @@
     -fx-text-fill: #cab69e;
 }
 
+#cartScrollPane {
+    -fx-background-color: transparent;
+}
 
+.orderPlacement{
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #cab69e;
+}
 
+.total{
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffe9f3;
+}
+
+.reset{
+    -fx-background-color: #cab69e;
+    -fx-text-fill: #ffe9f3;
+    -fx-font-size: 20px;  
+    -fx-font-weight: bold; 
+    -fx-pref-width: 70px;
+    -fx-pref-height: 40px;
+
+}
+
+.xButton{
+    -fx-background-color: #cab69e;
+    -fx-text-fill: #ffe9f3;
+    -fx-font-size: 15px;  
+    -fx-font-weight: bold; 
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+    -fx-alignment: center;
+}
+
+.cartLabel{
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #cab69e;
+}
+
+.hbox {
+    -fx-alignment: center;
+    -fx-spacing: 10px;
+}
+
+.images{
+    -fx-fit-width: 100px;
+    -fx-fit-height: 100px;
+    //-fx-preserve-ratio: true;
+}
 
 
