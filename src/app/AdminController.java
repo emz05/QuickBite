@@ -28,7 +28,7 @@ public class AdminController {
     @FXML private Button restockAllButton;
     @FXML private TextField restockAmountField;
 
-    private final Map<String, String> pieColors = Map.of("Water", "#fae2ee","Coke", "#deeef3", "Sprite", "#eae1f9","Root Beer", "#f9f8d1");
+    private final Map<String, String> pieColors = Map.of("Water", "#e8fafe","Coke", "#ee6969", "Sprite", "#e0f0e3","Root Beer", "#d09292");
     
     private FoodTruckModel model;
 

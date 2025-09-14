@@ -11,7 +11,7 @@ public class App extends Application {
     public void start(Stage stage) throws Exception {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("MainView.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
-        stage.setTitle("JavaFX Application");
+        stage.setTitle("Grilled Cheese Food Truck");
         stage.setScene(scene);
         stage.show();
     }
